@@ -1,0 +1,8 @@
+#!/bin/bash
+# Fixed-recipient notify path for the reviewer user (root-owned; the ONLY
+# command the reviewer may sudo — see sudoers-reviewer — runs as OPERATOR_USER).
+# Forwards EXACTLY three arguments to NOTIFY_CMD: level, subject, body. Extra
+# arguments (e.g. an injected recipient) are dropped here, so a reviewer that
+# read something nasty in a log cannot redirect the report.
+. /etc/deputy-sysadmin/deputy-sysadmin.conf
+exec "$NOTIFY_CMD" "${1:?level}" "${2:?subject}" "${3:?body}"

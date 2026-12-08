@@ -1,0 +1,5 @@
+[Unit]
+Description=Reboot window: pending kernel or services on replaced libraries (deputy-sysadmin)
+[Service]
+Type=oneshot
+ExecStart=@LIB_DIR@/reboot-window.sh

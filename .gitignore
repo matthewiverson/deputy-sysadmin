@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.bak-*
+# your live config copies, if you keep them beside the checkout
+/local/

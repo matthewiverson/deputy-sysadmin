@@ -1,0 +1,7 @@
+[Unit]
+Description=Execute approved agent proposals (deputy-sysadmin, as the operator user)
+[Service]
+Type=oneshot
+User=@OPERATOR_USER@
+Environment=DEPUTY_CONF=/etc/deputy-sysadmin
+ExecStart=@LIB_DIR@/agent-runner.py

@@ -1,0 +1,7 @@
+#!/bin/bash
+# deputy — the operator's command for agent proposals, at the box.
+#   deputy pending | show <token> | approve <token> | decline <token> [reason] | ack "<text>"
+. /etc/deputy-sysadmin/deputy-sysadmin.conf
+export DEPUTY_CONF=/etc/deputy-sysadmin
+[ $# -gt 0 ] || set -- pending
+exec python3 "${LIB_DIR:-/usr/local/lib/deputy-sysadmin}/agent-runner.py" "$@"

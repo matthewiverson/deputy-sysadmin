@@ -1,0 +1,56 @@
+{
+  "_comment": "Box-specific fence rules, merged with fence.py's built-in universal rules. Copy to /etc/deputy-sysadmin/fence.json and edit by hand (this file is not rendered; the UPPERCASE words are for you to replace). Every entry is a Python regex. After editing, run fence-selftest.sh — it must print 0 fails. These lists ARE your plan's section 3; changing them is changing enforcement, so log it.",
+
+  "_secret_paths": "Even READING these is forbidden. Credential stores, service env files, backup passwords.",
+  "secret_paths": [
+    "/home/OPERATOR/\\.config/",
+    "/home/SERVICE_USER/.*\\.env",
+    "YOUR-BACKUP-PASSWORD-FILE"
+  ],
+
+  "_never_paths": "Writes/actions here are forbidden; reads are fine. The operator's documents and data, the agent's own instructions, your credentials registry, the code of any service you don't want touched unattended.",
+  "never_paths": [
+    "/home/OPERATOR/Documents",
+    "/home/OPERATOR/\\.claude/",
+    "/home/OPERATOR/CLAUDE\\.md",
+    "YOUR-CREDENTIALS-REGISTRY\\.md",
+    "/home/SERVICE_USER/"
+  ],
+
+  "_propose_paths": "Config areas where any change needs the operator's approval. Add the config dir of each daemon you consider sensitive.",
+  "propose_paths": [
+    "/etc/YOUR-TUNNEL-OR-VPN-DAEMON",
+    "/etc/YOUR-UPS-DAEMON"
+  ],
+
+  "_write_allow": "Edit/Write targets the maintainer may change without a proposal (its own scripts, a scratch area).",
+  "write_allow": [
+    "^/home/OPERATOR/bin/",
+    "^/home/OPERATOR/scratch/"
+  ],
+
+  "_never_cmds": "[pattern, reason]. Commands that are human-at-keyboard only on this box.",
+  "never_cmds": [
+    ["\\bYOUR-BACKUP-TOOL\\b", "the backup tool is human-at-keyboard only"],
+    ["YOUR_ALLOWLIST_VARIABLE", "allowlists are never changed unattended"],
+    ["\\bYOUR-SYNC-CLIENT\\b.*(--reset|--force)", "sync-client state changes are human-only"]
+  ],
+
+  "_propose_cmds": "[pattern, reason]. Commands that become proposals.",
+  "propose_cmds": [
+    ["\\bYOUR-TUNNEL-DAEMON\\s+(config|login)\\b", "tunnel configuration"],
+    ["/home/OPERATOR/REPO-THAT-DEPLOYS-ON-PUSH", "a push here is a production deploy"]
+  ],
+
+  "_allow_exact": "Full-command regexes allowed even though they touch a protected path (the reviewer's own `claude update` is built in).",
+  "allow_exact": [],
+
+  "_venv_pips": "Virtualenv roots the maintainer may pip install into. Anything else is a proposal.",
+  "venv_pips": ["/home/SERVICE_USER/venv"],
+
+  "_dpkg_allow": "Regex of .deb names the maintainer may install by hand (a vendor daemon you update from its releases). Empty = none.",
+  "dpkg_allow": "",
+
+  "_read_only_extra": "Extra command heads that count as read-only on this box (status/version commands of your daemons).",
+  "read_only_extra": []
+}

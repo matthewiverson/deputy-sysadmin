@@ -1,0 +1,65 @@
+# /etc/deputy-sysadmin/deputy-sysadmin.conf — one file, read by every component.
+# KEY=VALUE, no spaces around '='. Sourced by shell and parsed by Python.
+# Placeholders: {{KEY}} in prompt templates and @KEY@ in systemd units are
+# filled from this file by install.sh; the UPPERCASE words in fence.json and
+# reviewer-checks.md are for you to edit by hand.
+
+# What to install. Core is always installed: the maintainer, the hooks, the
+# reviewer, notify, and the `deputy` command for approving at the box.
+# Add-ons, space-separated:
+#   phone-approvals   approve by token from the Claude app, through your own MCP server
+#   reboot-window     a timer that reboots when one is pending and the box is idle
+ADDONS=""
+
+# Who
+HOST_LABEL=my-server                 # appears in prompts and subjects
+OPERATOR_NAME=Alex                   # the human who reads the reports
+OPERATOR_USER=alex                   # privileged user the maintainer runs as (has sudo)
+APPROVERS=alex@example.com           # phone-approvals only: comma-separated identities allowed to approve (as your MCP server verifies them)
+REVIEWER_USER=reviewer               # unprivileged user created by install.sh
+REVIEWER_HOME=/home/reviewer
+
+# How the daily report is written — in the operator's own words. This line is
+# handed to the reviewer verbatim as "who reads this and how to write for
+# them". Examples: "runs the box, knows its parts by name, not a sysadmin;
+# reads on a phone" / "sysadmin; technical record first, no hand-holding".
+# Pitch it as you'd brief a capable colleague: the default contract already
+# requires real names, so this line is about depth and emphasis.
+# For a different report STRUCTURE, put your own report-contract.md beside
+# this file (the kit's default is reviewer/report-contract.default.md).
+OPERATOR_PROFILE="reads on a phone; effects first, commands in Details"
+
+# Where
+LIB_DIR=/usr/local/lib/deputy-sysadmin    # root-owned code + prompts (agents cannot edit their own fence)
+PROPOSALS_DIR=/var/local/agent-proposals
+APPROVALS_DIR=/var/local/agent-approvals   # phone-approvals only: the relay's spool
+REPORT_DIR=/var/local/agent-reports        # every report sent is archived here
+LEDGER=/var/local/agent-ledger.log
+MAINT_LOG_DIR=/var/log/deputy-sysadmin
+SETUP_LOG=/home/alex/docs/CHANGELOG.md     # the dated log the maintainer writes its lines in: your box's change log, or a file of its own
+SETUP_LOG_NEWEST_FIRST=0                   # 1 = new dated headings go at the top of that file instead of the end
+PLAN_PATH=/home/alex/docs/MAINTAINER-PLAN.md   # your filled-in copy of docs/PLAN-TEMPLATE.md
+
+# Authentication for the two headless runs: "token" = a long-lived login from
+# `claude setup-token` (your Claude subscription); "api" = an Anthropic API
+# key, billed per token. Check your plan's terms for which applies to you.
+AUTH_MODE=token
+
+# How reports reach the operator: any executable taking
+# <info|warning|critical> <subject> <body>. Your own script, or one of the
+# adapters in notify/ (file, ntfy, pushover, webhook, smtp; see notify/README.md).
+# file.sh sends nothing off the box and is a fine way to start.
+NOTIFY_CMD=/usr/local/lib/deputy-sysadmin/notify/file.sh
+MAINTAINER_MODEL=opus
+REVIEWER_MODEL=sonnet
+MAINT_TIME=06:00                      # cron: the maintainer (before the reviewer)
+REVIEW_TIME=06:15                     # cron: the reviewer (reports on the maintainer)
+REBOOT_WINDOW="*-*-* 04:00:00"        # reboot-window only: systemd OnCalendar (this is nightly; "Sun *-*-* 04:00:00" = weekly)
+BUSY_PROCS='rsync|borg|apt-get|dpkg|agent-runner|claude '   # reboot-window only: pgrep -f pattern that blocks a reboot (add your backup/sync tools)
+SERVICES="my-app.service, nginx"      # named in the maintainer prompt as things to keep healthy and probe
+EXTRA_AGENTS=                         # phone-approvals only: name=/path/to/run.sh,... (other agents the relay may start)
+STEP_TIMEOUT=900
+
+# Python packages
+RELEASE_MIN_AGE_DAYS=7                # the maintainer may only install releases public this long (the fence enforces it; 0 = off)
+PKG_HEALTH_DAYS=7                     # how often to check the venvs for abandoned and far-behind packages (0 = off)

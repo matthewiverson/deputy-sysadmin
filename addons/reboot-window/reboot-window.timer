@@ -1,0 +1,7 @@
+[Unit]
+Description=Reboot window (deputy-sysadmin)
+[Timer]
+OnCalendar=@REBOOT_WINDOW@
+Persistent=false
+[Install]
+WantedBy=timers.target
